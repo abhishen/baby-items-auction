@@ -1,0 +1,126 @@
+{
+  "updated": "",
+  "note": "Whole-dollar US retail prices. The first items are the practice rounds.",
+  "items": [
+    {
+      "id": "p01",
+      "name": "Memory book, \"The Story of You\", first five years",
+      "price": 30,
+      "img": "p01.jpg"
+    },
+    {
+      "id": "p02",
+      "name": "Animal silicone and stainless steel suction bowls, set of 3",
+      "price": 16,
+      "img": "p02.jpg"
+    },
+    {
+      "id": "p03",
+      "name": "Carter's cotton sleep and play pajamas, 3 pack",
+      "price": 25,
+      "img": "p03.jpg"
+    },
+    {
+      "id": "p04",
+      "name": "Fisher-Price Baby's First Blocks",
+      "price": 10,
+      "img": "p04.jpg"
+    },
+    {
+      "id": "p05",
+      "name": "Similac Advance powder infant formula, 30.8 oz",
+      "price": 39,
+      "img": "p05.jpg"
+    },
+    {
+      "id": "p06",
+      "name": "Frida Baby 3-in-1 nose, nail and ear picker",
+      "price": 7,
+      "img": "p06.jpg"
+    },
+    {
+      "id": "p07",
+      "name": "Dreamegg portable white noise machine",
+      "price": 18,
+      "img": "p07.jpg"
+    },
+    {
+      "id": "p08",
+      "name": "Serenity Kids organic veggie pouches, 8 count",
+      "price": 32,
+      "img": "p08.jpg"
+    },
+    {
+      "id": "p09",
+      "name": "Cloud Island silicone bunny bib",
+      "price": 12,
+      "img": "p09.jpg"
+    },
+    {
+      "id": "p10",
+      "name": "Pampers Swaddlers newborn diapers, 140 count",
+      "price": 45,
+      "img": "p10.jpg"
+    },
+    {
+      "id": "p11",
+      "name": "Bright Starts Oball Classic ball",
+      "price": 5,
+      "img": "p11.jpg"
+    },
+    {
+      "id": "p12",
+      "name": "Huggies Natural Care sensitive wipes, 12 packs, 768 count",
+      "price": 22,
+      "img": "p12.jpg"
+    },
+    {
+      "id": "p13",
+      "name": "Philips Avent Soothie pacifiers, 0 to 3 months, 2 pack",
+      "price": 8,
+      "img": "p13.jpg"
+    },
+    {
+      "id": "p14",
+      "name": "Sesame Street Elmo potty chair",
+      "price": 35,
+      "img": "p14.jpg"
+    },
+    {
+      "id": "p15",
+      "name": "Aveeno Baby daily moisture wash and shampoo, 33 oz",
+      "price": 14,
+      "img": "p15.jpg"
+    },
+    {
+      "id": "p16",
+      "name": "SwaddleDesigns muslin swaddle blankets, 4 pack",
+      "price": 30,
+      "img": "p16.jpg"
+    },
+    {
+      "id": "p17",
+      "name": "Nuby Ice Gel teether keys",
+      "price": 4,
+      "img": "p17.jpg"
+    },
+    {
+      "id": "p18",
+      "name": "Boudreaux's Butt Paste maximum strength, 14 oz jar",
+      "price": 15,
+      "img": "p18.jpg"
+    },
+    {
+      "id": "p19",
+      "name": "Philips Avent Natural glass baby bottles, 4 oz, 4 pack",
+      "price": 40,
+      "img": "p19.jpg"
+    },
+    {
+      "id": "p20",
+      "name": "Munchkin White Hot safety spoons, 4 pack",
+      "price": 4,
+      "img": "p20.jpg"
+    }
+  ]
+}

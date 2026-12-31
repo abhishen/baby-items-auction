@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baby auction guest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%}body{background:var(--butter)}
+#g{min-height:100%;max-width:560px;margin:auto;padding:14px 16px 24px;display:grid;gap:14px;align-content:start}
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px}#top .big{font-size:22px}#net{font-size:15px;font-weight:700;color:var(--soft)}
+#me{background:var(--c);color:var(--k);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#me b{font-size:20px;overflow-wrap:anywhere}#me .big{font-size:32px;white-space:nowrap}#me small{font-size:16px;font-family:Nunito,sans-serif}
+#g .frame{height:auto;min-height:0;border-width:8px;grid-template-rows:auto auto}#g .frame .im{height:min(38vh,300px);margin:12px}#g .cap{font-size:17px}
+#now{text-align:center;display:grid;gap:10px;justify-items:center}#now .amt{font-size:84px;line-height:1}#now .who{font-size:21px;font-weight:800}#now .stamp{font-size:46px}#now .tag{font-size:84px}#now .call{font-size:28px;color:var(--coral)}
+#all{display:grid;gap:8px}.t{display:flex;justify-content:space-between;gap:12px;background:#fff;border-radius:12px;padding:8px 14px 8px 0;font-weight:700;overflow:hidden}.t span:first-child{border-left:14px solid var(--c);padding-left:12px;overflow-wrap:anywhere}
+.t.mine{outline:3px solid var(--ink)}.pickt{display:grid;gap:10px}.pickt button{background:var(--c);color:var(--k);font-size:21px;min-height:60px}
+</style></head><body>
+<main id="g"><div id="top"><div class="big" id="where">Baby items auction</div><div id="net" role="status">Connecting…</div></div>
+<div id="me" hidden></div><div id="pic"></div><div id="now" aria-live="polite"></div><div id="all"></div>
+<button class="quiet" id="change" hidden>Change my team</button></main>
+<script src="peerjs.min.js"></script><script src="config.js"></script><script src="guest.js"></script>
+</body></html>

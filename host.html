@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auction host</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<main id="setup">
+<section class="band" id="hero"><div class="in">
+ <div class="txt"><h1>Baby items auction</h1>
+ <p>Teams call out bids. The retail price is unveiled after each lot. Item value plus leftover money wins.</p>
+ <div class="row"><button class="go" id="start">Start the auction</button><button id="resume" hidden>Resume game</button></div>
+ <p id="startmsg" role="status" style="font-size:16px;margin:12px 0 0"></p></div>
+ <svg viewBox="0 0 460 330" role="img" aria-label="A bear auctioneer raises a gavel behind a podium">
+  <circle cx="230" cy="190" r="170" fill="#ffd84d"/>
+  <g fill="#9a5f36"><circle cx="172" cy="62" r="27"/><circle cx="270" cy="62" r="27"/><path d="M150 330c-8-90 10-150 72-150s82 60 74 150z"/><ellipse cx="221" cy="112" rx="78" ry="70"/></g>
+  <circle cx="172" cy="62" r="14" fill="#e9b98d"/><circle cx="270" cy="62" r="14" fill="#e9b98d"/>
+  <path d="M283 72c26 34 20 98-40 109 34-22 50-62 40-109z" fill="#7d4a28"/>
+  <ellipse cx="217" cy="134" rx="38" ry="29" fill="#f3d2ae"/><ellipse cx="217" cy="119" rx="13" ry="9" fill="#143a45"/>
+  <path d="M202 137q15 17 30 0" fill="none" stroke="#143a45" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="188" cy="98" r="8" fill="#143a45"/><circle cx="248" cy="98" r="8" fill="#143a45"/><circle cx="191" cy="95" r="2.6" fill="#fff"/><circle cx="251" cy="95" r="2.6" fill="#fff"/>
+  <path d="M221 192l-38-20v42zM221 192l38-20v42z" fill="#0f7d86"/><circle cx="221" cy="193" r="10" fill="#0b5f66"/>
+  <path d="M285 235q58-8 74-72" fill="none" stroke="#9a5f36" stroke-width="36" stroke-linecap="round"/>
+  <g transform="rotate(24 366 130)"><rect x="359" y="82" width="14" height="96" rx="7" fill="#e0a45e"/><rect x="322" y="38" width="88" height="50" rx="9" fill="#d93f2b"/><rect x="322" y="66" width="88" height="22" rx="9" fill="#b02f1e"/><rect x="334" y="38" width="9" height="50" fill="#ffe88a"/><rect x="389" y="38" width="9" height="50" fill="#ffe88a"/></g>
+  <circle cx="362" cy="160" r="21" fill="#9a5f36"/>
+  <path d="M96 236h250l-18 94H114z" fill="#d93f2b"/><path d="M286 236h60l-18 94h-34z" fill="#b02f1e"/>
+  <rect x="82" y="222" width="278" height="22" rx="8" fill="#143a45"/>
+  <circle cx="206" cy="290" r="29" fill="#ffe88a"/><path d="M206 307c-24-16-19-31-9-31 5 0 8 3 9 7 1-4 4-7 9-7 10 0 15 15-9 31z" fill="#d93f2b"/>
+ </svg></div></section>
+
+<section class="band" id="teams"><div class="in"><h2>Teams and guests</h2>
+ <div class="steps" id="steps1"></div><div id="tlist"></div>
+ <div id="namebox"><label for="names"><b>Guest names (optional, one per line)</b><textarea id="names" rows="3"></textarea></label><button id="shuffle">Shuffle guests into teams</button></div>
+</div></section>
+
+<section class="band" id="phones"><div class="in"><h2>Guest phones</h2><p style="margin:8px 0 18px;max-width:66ch">Guests scan the code and pick a team. Their phones show the lot, the bid and their money. They still call out bids. Prices reach the phones only when you unveil them.</p><div class="join" id="qrset"></div><p id="rmsg" role="status" style="margin-top:12px;font-weight:700"></p></div></section>
+<section class="band"><div class="in"><h2>Lots</h2>
+ <p class="note" style="margin-top:8px">Tap an item to add it or take it out. The badge shows its place in the auction. Practice rounds come first and do not count.<span id="upd"></span></p>
+ <div class="steps" id="steps2"></div>
+ <div class="row" id="tools"><button id="add">Add an item</button><button id="mix">Shuffle the order</button><button id="show" aria-pressed="false">Show prices</button><button id="export">Download items.json</button>
+ <label class="row" style="gap:8px;font-weight:700"><input type="checkbox" id="snd" style="width:22px;min-height:22px"> Gavel sound</label></div>
+ <p class="note" id="pmsg" role="status" style="margin-top:10px"></p>
+ <div id="lib"></div>
+</div></section>
+</main>
+
+<main id="game" hidden><div id="bar"><div class="big" id="where"></div><button id="undo">Undo</button><button id="codebtn">Join code</button><button id="full">Full screen</button><button id="tosetup">Setup</button></div><div id="stage"></div><div id="paddles"></div></main>
+
+<dialog id="qrd" aria-label="Join code"><div class="join big1" id="qrbig"></div><form method="dialog"><button class="go">Close</button></form></dialog>
+<dialog id="ed" aria-labelledby="edt"><form method="dialog"><h2 id="edt">Item</h2>
+ <div class="two"><label id="drop"><span id="pic"></span><input type="file" id="file" accept="image/*" aria-label="Choose a picture"></label>
+ <div class="fields"><label for="iname"><b>Name and size</b><input id="iname" autocomplete="off" placeholder="Brand, product, pack size"></label>
+ <label for="iprice"><b>Retail price ($)</b><input id="iprice" type="number" min="0" step="1" inputmode="numeric"></label>
+ <a id="gshop" target="_blank" rel="noopener">Search for the price in a new tab</a><p id="chk" class="note" role="status"></p></div></div>
+ <p class="note">For the picture: choose a file, drop one here, or copy an image and paste it.</p>
+ <div class="row"><button class="go" value="ok">Done</button><button type="button" id="del" class="quiet">Delete item</button></div></form></dialog>
+
+<script src="peerjs.min.js"></script><script src="qrcode.js"></script><script src="config.js"></script>
+<script type="module" src="host.js"></script></body></html>
