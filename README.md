@@ -3,7 +3,7 @@
 A baby shower game for one big screen and any number of guest phones. Teams start with play money, call out bids on pictures of baby items, and see the retail price unveiled after each lot. Item value plus leftover money wins.
 
 - **Host** (`host.html`): set up teams, guests and lots, then run the auction. Show this page on the TV or projector.
-- **Guest** (`guest.html`): scan the QR code and pick a team. The phone shows the lot, the current bid, your team's money and the unveiled price. Guests cannot bid or change anything from the phone.
+- **Guest** (`guest.html`): scan the QR code and pick a team. The phone shows the lot, the current bid, your team's money and the unveiled price. Guests cannot bid from the phone, and cannot change teams after the first lot appears. Each phone shows only its own team's money, and the shared screen shows none until the final scores.
 
 The site is plain HTML and JavaScript. There is no build step and no server to run.
 

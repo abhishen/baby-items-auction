@@ -14,12 +14,13 @@ function draw() {
   if (!v) return;
   const T = v.teams, name = i => esc(T[i]?.n), chip = i => `<span class="chip" style="${css(i)}">${name(i)}</span>`;
   if (team !== null && !T[team]) team = null;
-  $('change').hidden = team === null;
+  const started = v.phase !== 'wait';
+  $('change').hidden = team === null || started;
   $('me').hidden = team === null;
   if (team === null) {
     $('where').textContent = 'Pick your team'; $('pic').innerHTML = $('now').innerHTML = ''; last = '';
     $('all').className = 'pickt';
-    $('all').innerHTML = T.map((_, i) => `<button data-t="${i}" style="${css(i)}">${name(i)}</button>`).join('');
+    $('all').innerHTML = T.map((_, i) => `<button data-t="${i}" style="${css(i)}">${name(i)}</button>`).join('') + (started ? '<p>The game has started, so you cannot change your team after you pick.</p>' : '');
     return;
   }
   $('all').className = '';
@@ -42,11 +43,13 @@ function draw() {
     reveal: () => `<div class="who">Retail price</div><div class="big tag">$${esc(v.price)}</div>${won ? `<div class="who">${chip(v.lead)} paid $${esc(v.bid)}. ${d > 0 ? `Bargain, $${d} gained!` : d < 0 ? `Overpaid by $${-d}.` : 'Exactly right!'}</div>` : ''}`,
     end: () => { const mx = Math.max(...T.map(t => t.a)), w = T.filter(t => t.a === mx); return `<div class="big" style="font-size:38px">${w.length > 1 ? 'Tie' : 'Winner'}: ${esc(w.map(t => t.n).join(' and '))}</div><div class="who">$${esc(mx)}</div>`; }
   }[v.phase]?.() ?? '';
-  const order = T.map((_, i) => i); if (v.phase === 'end') order.sort((a, b) => T[b].a - T[a].a);
+  // Other teams' money stays hidden until the final scores.
+  if (v.phase !== 'end') { $('all').innerHTML = ''; return; }
+  const order = T.map((_, i) => i).sort((a, b) => T[b].a - T[a].a);
   $('all').innerHTML = order.map(i => `<div class="t ${i === team ? 'mine' : ''}" style="${css(i)}"><span>${name(i)}</span><span>$${esc(T[i].a)} ${esc(T[i].l)}</span></div>`).join('');
 }
 $('all').onclick = e => { const b = e.target.closest('[data-t]'); if (b) pick(+b.dataset.t); };
-$('change').onclick = () => pick(null);
+$('change').onclick = () => { if (v?.phase === 'wait') pick(null); };
 addEventListener('hashchange', () => location.reload());
 
 if (!/^[A-Z2-9]{6}$/.test(code)) { $('net').textContent = ''; $('now').innerHTML = '<div class="who">This link has no valid join code.</div><a href="index.html">Type the code</a>'; return; }

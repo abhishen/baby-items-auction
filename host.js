@@ -67,7 +67,7 @@ const G=()=>S.game,isP=i=>i<G().prac,cur=()=>G().order[G().i];
 const cash=t=>G().money-(isP(G().i)&&G().phase!=='real'?0:G().res.reduce((s,r)=>s+(r.t===t&&!r.p?r.bid:0),0));
 const goods=t=>G().res.reduce((s,r)=>s+(r.t===t&&!r.p?r.price:0),0);
 const left=t=>G().money-G().res.reduce((s,r)=>s+(r.t===t&&!r.p?r.bid:0),0);
-/* the amount on a team's paddle, here and on the phones */
+/* the amount a team sees on its own phones. This screen is shared, so it shows no team's money until the end. */
 const shown=t=>{const g=G(),p=g.phase,r=g.res.at(-1);return p==='reveal'&&!isP(g.i)?{a:left(t)+goods(t),l:'total'}:{a:cash(t)-((p==='sold'||p==='reveal')&&r.p&&r.t===t?r.bid:0),l:'left'}};
 let msg='',buf='',bt,sureT;
 $('start').onclick=()=>{if(val('lots')<1){$('startmsg').textContent='Pick at least one lot that counts.';return}
@@ -81,8 +81,8 @@ function show(v){view=v;$('setup').hidden=v!=='setup';$('game').hidden=v!=='game
 function act(f){S.undo.push(JSON.stringify(G()));if(S.undo.length>40)S.undo.shift();msg='';f(G());save();drawGame()}
 $('undo').onclick=()=>{const u=S.undo.pop();if(u){S.game=JSON.parse(u);msg='';buf='';save();drawGame()}};
 let ac;function knock(n=1){if(!S.set.sound)return;try{ac??=new AudioContext();for(let j=0;j<n;j++){const t=ac.currentTime+j*.17,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(60,t+.1);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)}}catch{}}
-function bidBy(t){const g=G();if(g.phase!=='lot')return;if(t===g.lead){msg=tname(t)+' already has the high bid.';return drawGame()}if(cash(t)<=g.bid){msg=`${tname(t)} has only $${cash(t)}.`;return drawGame()}buf='';act(g=>{g.floor=g.bid;g.bid++;g.lead=t;g.call=0})}
-function setBid(n){const g=G();if(g.lead==null){msg='Tap the team that called the bid first.';drawGame();return false}const c=cash(g.lead);if(n<=g.floor||n>c){msg=n>c?`${tname(g.lead)} has only $${c}.`:`The bid must be more than $${g.floor}.`;drawGame();return false}if(n!==g.bid)act(g=>{g.bid=n;g.call=0});return true}
+function bidBy(t){const g=G();if(g.phase!=='lot')return;if(t===g.lead){msg=tname(t)+' already has the high bid.';return drawGame()}if(cash(t)<=g.bid){msg=`${tname(t)} does not have enough money for that.`;return drawGame()}buf='';act(g=>{g.floor=g.bid;g.bid++;g.lead=t;g.call=0})}
+function setBid(n){const g=G();if(g.lead==null){msg='Tap the team that called the bid first.';drawGame();return false}const c=cash(g.lead);if(n<=g.floor||n>c){msg=n>c?`${tname(g.lead)} does not have enough money for that.`:`The bid must be more than $${g.floor}.`;drawGame();return false}if(n!==g.bid)act(g=>{g.bid=n;g.call=0});return true}
 const end=g=>{g.i++;g.bid=g.floor=g.call=0;g.lead=null;g.phase=g.i>=g.order.length?'end':g.prac&&g.i===g.prac?'real':'lot'};
 function next(){const p=G().phase;if(p==='intro')act(g=>g.phase=g.prac?'lot':'lot');else if(p==='real')act(g=>g.phase='lot');
  else if(p==='lot'){if(G().lead==null){msg='No bids yet. Tap the team that called the bid.';return drawGame()}knock();act(g=>{if(g.call<2)g.call++;else sell(g)});if(G().phase==='sold')knock(2)}
@@ -111,7 +111,7 @@ function drawGame(){room?.push();const g=G();if(!g)return show('setup');const p=
   const nm=w.map(x=>tname(x.t)).join(' and ');
   st.innerHTML=`<div class="end"><h1>${esc(w.length>1?`Tie: ${nm}, with $${a[0].s} each`:`Winner: ${nm}, with $${a[0].s}`)}</h1><p style="font-weight:700;font-size:19px">Score = <span style="background:var(--teal);color:#fff;border-radius:8px;padding:1px 10px">value of items</span> + <span style="background:#fff;border-radius:8px;padding:1px 10px">money left</span></p>${a.map(x=>`<div class="res"><div class="nm" style="${team(x.t)}">${esc(tname(x.t))}</div><div class="stk"><span class="v" style="width:${x.v/mx*100}%">${x.v/mx>.05?'$'+x.v:''}</span><span class="m" style="width:${x.c/mx*100}%">${x.c/mx>.05?'$'+x.c:''}</span></div><div class="big tot">$${x.s}</div><div class="won">${g.res.filter(r=>r.t===x.t&&!r.p).map(r=>pic(r.k)).join('')}</div></div>`).join('')}<p style="font-size:19px;font-weight:700">${b&&b.price>b.bid?`Best bargain: ${esc(tname(b.t))}, ${esc(item(b.k).name)}, $${b.bid} for a $${b.price} item. `:''}${o&&o.price<o.bid?`Biggest splurge: ${esc(tname(o.t))}, ${esc(item(o.k).name)}, $${o.bid} for a $${o.price} item.`:''}</p><div class="row"><b style="font-size:22px">Thank you for playing!</b><button data-again>Set up another game</button></div></div>`}
  const pd=$('paddles');pd.hidden=p==='end';
- pd.innerHTML=Array.from({length:g.nt},(_,t)=>{const c=cash(t),x=shown(t);return `<button class="pad ${p==='lot'&&g.lead===t?'lead':''} ${p==='lot'&&g.lead!==t&&c<=g.bid?'out':''}" style="${team(t)}" data-b="${t}" ${p==='lot'?'':'disabled'}><b>${esc(tname(t))}</b><i>$${x.a}</i> <small>${x.l}</small></button>`}).join('');
+ pd.innerHTML=Array.from({length:g.nt},(_,t)=>{return `<button class="pad ${p==='lot'&&g.lead===t?'lead':''}" style="${team(t)}" data-b="${t}" ${p==='lot'?'':'disabled'}><b>${esc(tname(t))}</b></button>`}).join('');
  if(p!=='end')st.querySelector('[data-next]')?.focus({preventScroll:true})}
 
 show(S.game&&S.game.phase!=='end'&&S.view!=='setup'?'game':'setup');

@@ -68,10 +68,10 @@ body.play{background:var(--butter);height:100%;overflow:auto}
 .tag{background:var(--coral);color:#fff;border-radius:22px 22px 22px 90px;padding:22px 44px 14px 60px;font-size:clamp(76px,10.5vw,160px);line-height:1;position:relative;animation:flip .5s ease-out}
 .tag::before{content:"";position:absolute;left:24px;top:22px;width:22px;height:22px;border-radius:50%;background:var(--butter)}
 @keyframes flip{from{transform:rotateY(90deg)}}
-#paddles{display:flex;justify-content:center;gap:10px;padding:14px max(2vw,14px) 0;overflow:hidden}
-.pad{flex:0 1 210px;border:0;border-radius:24px 24px 0 0;background:var(--c);color:var(--k);padding:12px 10px 26px;min-height:96px;line-height:1.2;transition:transform .18s;transform:translateY(16px)}
-.pad:hover{background:var(--c);filter:brightness(1.07)}.pad.lead{transform:translateY(5px);outline:5px solid var(--ink);outline-offset:-5px}
-.pad b{display:block;font-size:19px;overflow-wrap:anywhere}.pad i{font-style:normal;font-size:23px;font-weight:800;font-family:Grandstander,sans-serif}.pad small{font-size:15px;font-weight:700}.pad:disabled{opacity:1}.pad.out{opacity:.45}
+#paddles{display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:14px max(2vw,14px) 0;overflow:hidden}
+.pad{flex:0 1 210px;border:0;border-radius:24px 24px 0 0;background:var(--c);color:var(--k);padding:12px 10px 26px;min-height:78px;line-height:1.2;transition:transform .18s;transform:none}
+.pad:hover{background:var(--c);filter:brightness(1.07)}.pad.lead{transform:none;margin-top:-10px;padding-bottom:36px;outline:5px solid var(--ink);outline-offset:-5px}
+.pad b{display:block;font-size:22px;overflow-wrap:anywhere}.pad i{font-style:normal;font-size:23px;font-weight:800;font-family:Grandstander,sans-serif}.pad small{font-size:15px;font-weight:700}.pad:disabled{opacity:1}.pad.out{opacity:.45}
 .center{margin:auto;text-align:center;display:grid;gap:22px;justify-items:center;max-width:1000px}.center h1{font-size:clamp(40px,7vw,92px)}
 .center ol{text-align:left;font-size:clamp(18px,1.9vw,25px);margin:0;padding-left:1.4em;display:grid;gap:8px;font-weight:700}
 .end{width:100%;max-width:1200px;margin:0 auto;display:grid;gap:22px;align-content:start;padding-top:10px}.end h1{font-size:clamp(36px,5.6vw,72px)}
