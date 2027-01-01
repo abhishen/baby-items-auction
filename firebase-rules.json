@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".validate": "$room.length >= 6 && $room.length <= 12",
+        "hostKey": {
+          ".write": "newData.exists() && (!data.exists() || data.val() === newData.val())",
+          ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60"
+        },
+        "proof": {
+          ".write": "newData.exists() && newData.val() === newData.parent().child('hostKey').val() + '|' + newData.parent().child('state/n').val()",
+          ".validate": "newData.isString()"
+        },
+        "state": {
+          ".read": true,
+          ".write": "newData.exists() && newData.child('n').val() !== data.child('n').val() && newData.parent().child('proof').val() === newData.parent().child('hostKey').val() + '|' + newData.child('n').val()",
+          ".validate": "newData.hasChildren(['n', 'j'])",
+          "n": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "j": { ".validate": "newData.isString() && newData.val().length <= 400000" },
+          "$other": { ".validate": false }
+        },
+        "here": {
+          ".read": true,
+          "$phone": {
+            ".write": "newData.exists()",
+            ".validate": "$phone.length <= 40 && newData.val() === now"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

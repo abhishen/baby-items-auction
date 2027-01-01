@@ -16,6 +16,18 @@ The site is plain HTML and JavaScript. There is no build step and no server to r
 
 On a free GitHub plan the repository must be public for Pages to work.
 
+## Connect the phones
+
+GitHub Pages cannot pass live messages, so the phones use a free Firebase Realtime Database.
+
+1. Go to <https://console.firebase.google.com> and create a project.
+2. Open **Databases & Storage > Realtime Database** and select **Create database**. Choose a location, and choose **Locked mode**.
+3. Open the **Rules** tab. Replace everything with the contents of `firebase-rules.json` and select **Publish**.
+4. Open the **Data** tab and copy the database address, which ends in `firebaseio.com` or `firebasedatabase.app`.
+5. Put the address in `config.json`, between the quotation marks, and commit it.
+
+The **Guest phones** section of the host page says whether the connection works.
+
 ## Run it on your computer
 
 ```sh
@@ -65,10 +77,11 @@ An item you edited in the host page keeps your edit. To use the new price, open 
 
 ## Good to know
 
-- Phones find the host through the free [PeerJS](https://peerjs.com) cloud service, then receive the game directly from the host's browser. Both need internet access. If the service is down, the host screen still works without phones.
-- Some guest networks block direct connections. Try a phone on the party Wi-Fi before the day.
+- The host screen sends the game to phones through your Firebase database. The host and the phones need internet access, but not the same Wi-Fi. If the database is not reachable, the host screen still works without phones.
+- Only the host browser can change the game. `firebase-rules.json` enforces this. Anyone with the join code can watch.
+- The database address in `config.json` is public. It is not a password.
 - Prices are not sent to phones before the unveil. They are still in `items.json`, which anyone can open on a public site.
 - Guest names stay in the host's browser. Team names are shown on the phones.
 - Product pictures and brand names belong to their owners.
 
-`peerjs.min.js` is PeerJS 1.5.5 and `qrcode.js` is qrcode-generator 2.0.4, both under the MIT license.
+`qrcode.js` is qrcode-generator 2.0.4, under the MIT license.

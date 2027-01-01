@@ -116,15 +116,17 @@ function drawGame(){room?.push();const g=G();if(!g)return show('setup');const p=
 
 show(S.game&&S.game.phase!=='end'&&S.view!=='setup'?'game':'setup');
 
-/* guest phones: this page is the only source of truth, phones only receive */
+/* guest phones: this page is the only source of truth, phones only listen */
 function startRoom(){
  let code;try{code=localStorage.getItem(KEY+'-code')}catch{}
  if(!/^[A-Z2-9]{6}$/.test(code||'')){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';code=[...crypto.getRandomValues(new Uint32Array(6))].map(n=>A[n%A.length]).join('');try{localStorage.setItem(KEY+'-code',code)}catch{}}
  const link=new URL('guest.html',location.href);link.hash=code;
  const qr=qrcode(0,'M');qr.addData(link.href);qr.make();const svg=qr.createSvgTag({cellSize:4,margin:2,scalable:true});
- const conns=new Map();let peer,ok=false;
+ let hostKey;try{hostKey=localStorage.getItem(KEY+'-key')}catch{}
+ if(!hostKey){hostKey=[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(KEY+'-key',hostKey)}catch{}}
+ const phones=new Map();let relay,seq=0,lastJ='',sentAt=0;
  const card=()=>`${svg}<div><div class="big code">${code}</div><p>Scan to follow along on your phone</p><p>Or open ${esc(link.host+new URL("./",link).pathname)} and type the code</p></div>`;
- const say=t=>{$('rmsg').textContent=t??(ok?`${conns.size} ${conns.size===1?'phone':'phones'} connected.`:'Connecting…');$('codebtn').textContent=conns.size?`Join code (${conns.size})`:'Join code'};
+ const say=()=>{const n=phones.size,p=relay?relay.problem():'start';$('rmsg').textContent=p?RELAY_TEXT[p]+' The game works on this screen in the meantime.':`${n} ${n===1?'phone':'phones'} connected.`;$('codebtn').textContent=n?`Join code (${n})`:'Join code'};
  /* what a guest may know: no price leaves here before the reveal */
  const view=()=>{const g=G();if(!g||g.phase==='intro')return{phase:'wait',teams:Array.from({length:g?.nt??S.set.nt},(_,i)=>({n:tname(i),a:g?.money??S.set.money,l:'to start'}))};
   const p=g.phase,r=g.res.at(-1),has=['lot','sold','reveal'].includes(p),pr=has&&isP(g.i),v={phase:p,teams:Array.from({length:g.nt},(_,t)=>({n:tname(t),...shown(t)}))};
@@ -132,18 +134,17 @@ function startRoom(){
    if(p!=='lot')Object.assign(v,{lead:r.t,bid:r.bid});if(p==='reveal')v.price=r.price}
   if(p==='end')v.teams=v.teams.map((x,t)=>({...x,goods:goods(t),a:goods(t)+left(t),l:'total'}));
   return v};
- const send=(c,force)=>{if(!c.open)return;const v=view(),st=conns.get(c);if(!st)return;if(v.key&&v.key===st.key)delete v.img;else st.key=v.key;const j=JSON.stringify(v);if(force||j!==st.j){st.j=j;try{c.send({type:'state',v})}catch{}}};
- const push=()=>conns.forEach((_,c)=>send(c));
- const open=()=>{peer=new Peer('baby-auction-'+code,window.PEER_OPTIONS||{});
-  peer.on('open',()=>{ok=true;say()});
-  peer.on('connection',c=>{const bye=()=>{if(conns.delete(c))say()};
-   c.on('open',()=>{conns.set(c,{seen:Date.now()});send(c,true);say()});
-   c.on('data',()=>{const s=conns.get(c);if(s)s.seen=Date.now()});c.on('close',bye);c.on('error',bye)});
-  peer.on('disconnected',()=>{ok=false;setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},3000)});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){say('This code is still in use, maybe in another host tab. Trying again…');peer.destroy();setTimeout(open,5000)}
-   else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){ok=false;say('No link to the phone service. The game still works on this screen. Trying again…');if(peer.destroyed)setTimeout(open,5000)}})};
- setInterval(()=>conns.forEach((s,c)=>{if(Date.now()-s.seen>25000){conns.delete(c);c.close();say()}else if(c.open)try{c.send({type:'ping'})}catch{}}),5000);
- $('qrset').innerHTML=$('qrbig').innerHTML=card();say();open();
+ /* one write at a time, always the newest. Added pictures are large, so they have a room of their own. */
+ let busy=false,dirty=false,picKey='';
+ const write=(room,j)=>{const n=Date.now()+'-'+(++seq);return relay.write('PATCH',room,{hostKey,proof:hostKey+'|'+n,state:{n,j}})};
+ const push=async force=>{if(!relay)return;if(busy){dirty=true;return}
+  const v=view(),big=v.img?.startsWith('data:');if(big&&picKey!==v.key){busy=true;if(await write('-pic',JSON.stringify({key:v.key,src:v.img})))picKey=v.key;busy=false}
+  if(big)v.img='';const j=JSON.stringify(v);if(j!==lastJ||force){busy=true;if(await write('',j)){lastJ=j;sentAt=Date.now()}busy=false;say()}
+  if(dirty){dirty=false;push()}};
+ relay=openRelay(code,say);relay.ready.then(()=>push(true));
+ let old={};relay.listen('/here',(h,all)=>{h=h||{};for(const id in h)if(h[id]!==old[id]&&(!all||Object.keys(old).length||Date.now()-h[id]<30000))phones.set(id,Date.now());old={...h};say()});
+ setInterval(()=>{phones.forEach((t,id)=>{if(Date.now()-t>45000)phones.delete(id)});if(Date.now()-sentAt>(relay.problem()?5000:18000))push(true);say()},5000);
+ $('qrset').innerHTML=$('qrbig').innerHTML=card();say();
  return{push,card}}
 $('upd').textContent=FILE.updated?` Prices last checked online: ${FILE.updated}.`:'';
 try{room=startRoom()}catch(e){console.error(e);$('rmsg').textContent='Guest phones are not available in this browser. The game still works on this screen.'}

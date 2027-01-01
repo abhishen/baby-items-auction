@@ -31,7 +31,7 @@ function draw() {
   const pk = v.key || '';
   if (pk !== last) {
     last = pk;
-    $('pic').innerHTML = pk ? `<div class="frame"><div class="im">${/^([\w-]+\.(jpe?g|png|webp|gif)$|data:image\/)/i.test(img.src) ? `<img src="${esc(img.src)}" alt="">` : ''}</div><div class="cap">${esc(v.name)}</div></div>` : '';
+    $('pic').innerHTML = pk ? `<div class="frame"><div class="im">${img.key === v.key && /^([\w-]+\.(jpe?g|png|webp|gif)$|data:image\/)/i.test(img.src) ? `<img src="${esc(img.src)}" alt="">` : ''}</div><div class="cap">${esc(v.name)}</div></div>` : '';
   }
   const d = v.price - v.bid, won = v.lead != null;
   $('now').innerHTML = {
@@ -51,35 +51,36 @@ addEventListener('hashchange', () => location.reload());
 
 if (!/^[A-Z2-9]{6}$/.test(code)) { $('net').textContent = ''; $('now').innerHTML = '<div class="who">This link has no valid join code.</div><a href="index.html">Type the code</a>'; return; }
 
-let peer, conn, heard = 0, tries = 0, timer;
-const net = t => $('net').textContent = t;
-function retry(ms = 3000) { clearTimeout(timer); timer = setTimeout(join, ms); }
-function join() {
-  clearTimeout(timer);
-  peer?.destroy(); conn = null; tries++; heard = Date.now();
-  net(tries > 1 ? 'Reconnecting…' : 'Connecting…');
-  const p = peer = new Peer(window.PEER_OPTIONS || {});
-  p.on('open', () => {
-    if (p !== peer) return;
-    const c = conn = p.connect('baby-auction-' + code, { reliable: true });
-    c.on('open', () => { heard = Date.now(); net('Live'); });
-    c.on('data', m => {
-      if (c !== conn) return;
-      heard = Date.now(); tries = 0; net('Live');
-      if (m?.type !== 'state' || !Array.isArray(m.v?.teams)) return;
-      v = m.v;
-      if (v.key && 'img' in v) img = { key: v.key, src: String(v.img) };
-      draw();
-    });
-    c.on('close', () => { if (c === conn) { net('Reconnecting…'); retry(); } });
-  });
-  p.on('error', e => { if (p !== peer) return; net(e.type === 'peer-unavailable' ? 'Waiting for the host…' : 'No connection. Trying again…'); retry(4000); });
-}
-setInterval(() => {
-  if (conn?.open) try { conn.send({ type: 'here' }); } catch {}
-  if (Date.now() - heard > 16000) join();
-}, 5000);
+const id = Array.from(crypto.getRandomValues(new Uint8Array(9)), n => n.toString(36)).join('');
+const started = Date.now();
+let heard = 0, n = '';
+const here = () => relay.write('PUT', '/here/' + id, { '.sv': 'timestamp' });
+const status = () => {
+  const live = Date.now() - heard < 50000, p = relay.problem();
+  $('net').textContent = p === 'offline' ? 'Reconnecting…' : live ? 'Live' : p ? 'Not connected' : 'Waiting for the host…';
+  if (!v && Date.now() - started > 6000) $('now').innerHTML = `<div class="who">${esc(p ? RELAY_TEXT[p] : 'The host screen is not answering. Keep the auction page open on the big screen, and check that it shows this code:')}</div><div class="big" style="font-size:34px">${esc(code)}</div>`;
+};
+const relay = openRelay(code, () => status());
+relay.listen('/state', s => {
+  if (!s?.j || s.n === n) return;
+  n = s.n; heard = Date.now();
+  let m; try { m = JSON.parse(s.j); } catch { return; }
+  if (!Array.isArray(m?.teams)) return;
+  const same = JSON.stringify(m) === JSON.stringify(v);
+  v = m;
+  if (v.key && v.img) img = { key: v.key, src: String(v.img) };
+  status(); if (!same) draw();
+});
+// Pictures the host added come separately, because they are large.
+const pics = openRelay(code + '-pic', () => {});
+pics.listen('/state', s => {
+  let m; try { m = JSON.parse(s.j); } catch { return; }
+  img = { key: m.key, src: String(m.src) };
+  if (v?.key === m.key) { last = ''; draw(); }
+});
+relay.ready.then(here);
+setInterval(() => { here(); status(); }, 15000);
+setInterval(status, 3000);
 // Phones drop the connection while the screen is locked.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - heard > 7000) join(); });
-join();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { relay.wake(); pics.wake(); here(); } });
 })();
